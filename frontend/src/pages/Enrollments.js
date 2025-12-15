@@ -1,0 +1,146 @@
+import React, { useState, useEffect } from 'react';
+
+const API_GATEWAY = 'http://localhost:8080';
+
+function Enrollments() {
+  const [enrollments, setEnrollments] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [courses, setCourses] = useState([]);
+  const [form, setForm] = useState({ studentId: '', courseId: '' });
+
+  useEffect(() => {
+    fetchEnrollments();
+    fetchStudents();
+    fetchCourses();
+  }, []);
+
+  const fetchEnrollments = async () => {
+    try {
+      const response = await fetch(`${API_GATEWAY}/enrollment-service/api/enrollments`);
+      const data = await response.json();
+      setEnrollments(data);
+    } catch (error) {
+      console.error('Error fetching enrollments:', error);
+    }
+  };
+
+const fetchStudents = async () => {
+  try {
+    const response = await fetch(`${API_GATEWAY}/student-service/api/students`);
+    const data = await response.json();
+    setStudents(Array.isArray(data) ? data : []);
+  } catch (error) {
+    console.error('Error fetching students:', error);
+    setStudents([]);
+  }
+};
+
+const fetchCourses = async () => {
+  try {
+    const response = await fetch(`${API_GATEWAY}/course-service/api/courses`);
+    const data = await response.json();
+    setCourses(Array.isArray(data) ? data : []);
+  } catch (error) {
+    console.error('Error fetching courses:', error);
+    setCourses([]);
+  }
+};
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await fetch(`${API_GATEWAY}/enrollment-service/api/enrollments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId: parseInt(form.studentId),
+          courseId: parseInt(form.courseId)
+        })
+      });
+      setForm({ studentId: '', courseId: '' });
+      fetchEnrollments();
+    } catch (error) {
+      console.error('Error creating enrollment:', error);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await fetch(`${API_GATEWAY}/enrollment-service/api/enrollments/${id}`, {
+        method: 'DELETE'
+      });
+      fetchEnrollments();
+    } catch (error) {
+      console.error('Error deleting enrollment:', error);
+    }
+  };
+
+  const getStudentName = (id) => {
+    const student = students.find(s => s.id === id);
+    return student ? student.name : `Student ${id}`;
+  };
+
+  const getCourseName = (id) => {
+    const course = courses.find(c => c.id === id);
+    return course ? course.courseName : `Course ${id}`;
+  };
+
+  return (
+    <div className="page-container">
+      <h1 className="page-title">Enrollments Management</h1>
+      
+      <div className="grid-2">
+        <div className="card">
+          <h2>Enroll Student</h2>
+          <form onSubmit={handleSubmit}>
+            <select
+              value={form.studentId}
+              onChange={(e) => setForm({ ...form, studentId: e.target.value })}
+              required
+            >
+              <option value="">Select Student</option>
+              {students.map(student => (
+                <option key={student.id} value={student.id}>
+                  {student.name} ({student.email})
+                </option>
+              ))}
+            </select>
+            <select
+              value={form.courseId}
+              onChange={(e) => setForm({ ...form, courseId: e.target.value })}
+              required
+            >
+              <option value="">Select Course</option>
+              {courses.map(course => (
+                <option key={course.id} value={course.id}>
+                  {course.courseName} ({course.courseCode})
+                </option>
+              ))}
+            </select>
+            <button type="submit">Enroll Student</button>
+          </form>
+        </div>
+
+        <div className="card">
+          <h2>All Enrollments ({enrollments.length})</h2>
+          <ul className="list">
+            {enrollments.map(enrollment => (
+              <li key={enrollment.id} className="list-item">
+                <div>
+                  <strong>{getStudentName(enrollment.studentId)}</strong>
+                  <br />
+                  <small>enrolled in {getCourseName(enrollment.courseId)}</small>
+                </div>
+                <button className="delete-btn" onClick={() => handleDelete(enrollment.id)}>
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Enrollments;

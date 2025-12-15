@@ -1,0 +1,130 @@
+.home-container {
+  min-height: 100vh;
+  padding: 0;
+}
+
+.hero-section {
+  background: linear-gradient(135deg, #343a40 0%, #b08968 100%);
+  padding: 80px 20px;
+  text-align: center;
+  color: white;
+}
+
+.hero-title {
+  font-size: 3rem;
+  margin-bottom: 20px;
+  animation: fadeInDown 1s;
+}
+
+.hero-subtitle {
+  font-size: 1.3rem;
+  color: #ede0d4;
+  animation: fadeInUp 1s;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  padding: 60px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.feature-card {
+  background: white;
+  padding: 40px 30px;
+  border-radius: 16px;
+  text-align: center;
+  text-decoration: none;
+  color: #343a40;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+  border: 3px solid #ddb892;
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 10px 20px rgba(176, 137, 104, 0.3);
+}
+
+.feature-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.feature-card h3 {
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+  color: #b08968;
+}
+
+.feature-card p {
+  color: #adb5bd;
+  line-height: 1.6;
+}
+
+.info-section {
+  background-color: #343a40;
+  padding: 60px 40px;
+  text-align: center;
+  color: white;
+}
+
+.info-section h2 {
+  font-size: 2rem;
+  margin-bottom: 40px;
+  color: #ede0d4;
+}
+
+.architecture-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.arch-card {
+  background-color: #b08968;
+  padding: 30px;
+  border-radius: 12px;
+}
+
+.arch-card h4 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+  color: white;
+}
+
+.arch-card p {
+  color: #ede0d4;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.feature-icon-img {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+}

@@ -28,6 +28,16 @@ public class EnrollmentController {
     public Enrollment createEnrollment(@RequestBody EnrollmentRequest request) {
         return enrollmentService.createEnrollment(request.getStudentId(), request.getCourseId());
     }
+    @PutMapping("/{id}")
+    public Enrollment updateEnrollment(@PathVariable Long id, @RequestBody EnrollmentRequest request) {
+        Enrollment enrollment = enrollmentRepository.findById(id).orElse(null);
+        if (enrollment != null) {
+            enrollment.setStudentId(request.getStudentId());
+            enrollment.setCourseId(request.getCourseId());
+            return enrollmentRepository.save(enrollment);
+        }
+        return null;
+    }
     
     @DeleteMapping("/{id}")
     public void deleteEnrollment(@PathVariable Long id) {

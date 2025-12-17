@@ -7,63 +7,108 @@ function Grades() {
   const [students, setStudents] = useState([]);
   const [courses, setCourses] = useState([]);
   const [form, setForm] = useState({ studentId: '', courseId: '', grade: '', semester: '' });
+  const [editingId, setEditingId] = useState(null);
 
   useEffect(() => {
-    fetchGrades();
-    fetchStudents();
-    fetchCourses();
+    let isMounted = true;
+    
+    const loadData = async () => {
+      if (isMounted) {
+        await fetchGrades();
+        await fetchStudents();
+        await fetchCourses();
+      }
+    };
+    
+    loadData();
+    
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const fetchGrades = async () => {
     try {
       const response = await fetch(`${API_GATEWAY}/grade-service/api/grades`);
       const data = await response.json();
-      setGrades(data);
+      setGrades(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error fetching grades:', error);
+      setGrades([]);
     }
   };
 
-const fetchStudents = async () => {
-  try {
-    const response = await fetch(`${API_GATEWAY}/student-service/api/students`);
-    const data = await response.json();
-    setStudents(Array.isArray(data) ? data : []);
-  } catch (error) {
-    console.error('Error fetching students:', error);
-    setStudents([]);
-  }
-};
+  const fetchStudents = async () => {
+    try {
+      const response = await fetch(`${API_GATEWAY}/student-service/api/students`);
+      const data = await response.json();
+      setStudents(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error fetching students:', error);
+      setStudents([]);
+    }
+  };
 
-const fetchCourses = async () => {
-  try {
-    const response = await fetch(`${API_GATEWAY}/course-service/api/courses`);
-    const data = await response.json();
-    setCourses(Array.isArray(data) ? data : []);
-  } catch (error) {
-    console.error('Error fetching courses:', error);
-    setCourses([]);
-  }
-};
+  const fetchCourses = async () => {
+    try {
+      const response = await fetch(`${API_GATEWAY}/course-service/api/courses`);
+      const data = await response.json();
+      setCourses(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error fetching courses:', error);
+      setCourses([]);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await fetch(`${API_GATEWAY}/grade-service/api/grades`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          studentId: parseInt(form.studentId),
-          courseId: parseInt(form.courseId),
-          grade: form.grade,
-          semester: form.semester
-        })
-      });
+      if (editingId) {
+        // Update
+        await fetch(`${API_GATEWAY}/grade-service/api/grades/${editingId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentId: parseInt(form.studentId),
+            courseId: parseInt(form.courseId),
+            grade: form.grade,
+            semester: form.semester
+          })
+        });
+        setEditingId(null);
+      } else {
+        // Create
+        await fetch(`${API_GATEWAY}/grade-service/api/grades`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentId: parseInt(form.studentId),
+            courseId: parseInt(form.courseId),
+            grade: form.grade,
+            semester: form.semester
+          })
+        });
+      }
       setForm({ studentId: '', courseId: '', grade: '', semester: '' });
       fetchGrades();
     } catch (error) {
-      console.error('Error creating grade:', error);
+      console.error('Error saving grade:', error);
     }
+  };
+
+  const handleEdit = (grade) => {
+    setForm({ 
+      studentId: grade.studentId, 
+      courseId: grade.courseId,
+      grade: grade.grade,
+      semester: grade.semester
+    });
+    setEditingId(grade.id);
+  };
+
+  const handleCancelEdit = () => {
+    setForm({ studentId: '', courseId: '', grade: '', semester: '' });
+    setEditingId(null);
   };
 
   const handleDelete = async (id) => {
@@ -93,7 +138,7 @@ const fetchCourses = async () => {
       
       <div className="grid-2">
         <div className="card">
-          <h2>Add Grade</h2>
+          <h2>{editingId ? 'Edit Grade' : 'Add Grade'}</h2>
           <form onSubmit={handleSubmit}>
             <select
               value={form.studentId}
@@ -133,7 +178,12 @@ const fetchCourses = async () => {
               onChange={(e) => setForm({ ...form, semester: e.target.value })}
               required
             />
-            <button type="submit">Add Grade</button>
+            <button type="submit">{editingId ? 'Update Grade' : 'Add Grade'}</button>
+            {editingId && (
+              <button type="button" onClick={handleCancelEdit} style={{backgroundColor: '#6c757d'}}>
+                Cancel
+              </button>
+            )}
           </form>
         </div>
 
@@ -147,9 +197,17 @@ const fetchCourses = async () => {
                   <br />
                   <small>Grade: {grade.grade} | {grade.semester}</small>
                 </div>
-                <button className="delete-btn" onClick={() => handleDelete(grade.id)}>
-                  Delete
-                </button>
+                <div>
+                  <button 
+                    onClick={() => handleEdit(grade)}
+                    style={{backgroundColor: '#28a745', marginRight: '10px'}}
+                  >
+                    Edit
+                  </button>
+                  <button className="delete-btn" onClick={() => handleDelete(grade.id)}>
+                    Delete
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

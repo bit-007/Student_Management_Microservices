@@ -33,6 +33,18 @@ public class GradeController {
             request.getSemester()
         );
     }
+    @PutMapping("/{id}")
+    public Grade updateGrade(@PathVariable Long id, @RequestBody GradeRequest request) {
+        Grade grade = gradeRepository.findById(id).orElse(null);
+        if (grade != null) {
+            grade.setStudentId(request.getStudentId());
+            grade.setCourseId(request.getCourseId());
+            grade.setGrade(request.getGrade());
+            grade.setSemester(request.getSemester());
+            return gradeRepository.save(grade);
+        }
+        return null;
+    }
     
     @DeleteMapping("/{id}")
     public void deleteGrade(@PathVariable Long id) {
